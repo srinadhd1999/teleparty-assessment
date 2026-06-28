@@ -1,0 +1,6 @@
+pandas
+pyspark
+fastparquet
+delta-spark
+kaggle
+clickhouse_connect

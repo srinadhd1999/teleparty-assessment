@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  spark-master:
+    image: apache/spark:3.4.4
+    container_name: spark-master
+    hostname: spark-master
+    restart: unless-stopped
+
+    command: >
+      /opt/spark/bin/spark-class
+      org.apache.spark.deploy.master.Master
+
+    environment:
+      SPARK_MASTER_HOST: spark-master
+      SPARK_MASTER_PORT: 7077
+      SPARK_MASTER_WEBUI_PORT: 8080
+
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+
+    volumes:
+      - ./data:/opt/spark/data
+      - ./spark:/opt/spark/jobs
+
+    networks:
+      - spark-network
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3
+    container_name: clickhouse
+    hostname: clickhouse
+    restart: unless-stopped
+
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+
+    environment:
+      CLICKHOUSE_DB: imdb
+      CLICKHOUSE_USER: imdb
+      CLICKHOUSE_PASSWORD: imdb123
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./data/lake:/data/lake
+      - ./clickhouse:/docker-entrypoint-initdb.d
+
+    networks:
+      - spark-network
+
+volumes:
+  clickhouse_data:
+
+networks:
+  spark-network:
+    driver: bridge
